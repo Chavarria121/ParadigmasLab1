@@ -30,10 +30,21 @@ namespace LibraryService.WebAPI
         public void ConfigureServices(IServiceCollection services)
         {
             // 1. jwtSettings binding
-            var jwtSettings = Configuration
-                                .GetSection("JwtSettings")
-                                .Get<JwtSettings>()
-                                ?? throw new InvalidOperationException("Invalid JWT Settings");
+           
+
+            var jwtSettings = new JwtSettings
+            {
+                Issuer = Configuration["JwtSettings:Issuer"],
+                Audience = Configuration["JwtSettings:Audience"],
+                SecretKey = Configuration["JwtSettings:SecretKey"]
+            };
+
+            if (string.IsNullOrWhiteSpace(jwtSettings.Issuer) ||
+                string.IsNullOrWhiteSpace(jwtSettings.Audience) ||
+                string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
+            {
+                throw new InvalidOperationException("Invalid JWT Settings");
+            }
 
             // 2. Registro de DI
 
